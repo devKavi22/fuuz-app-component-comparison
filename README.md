@@ -159,9 +159,3 @@ Please include in your PR description:
 - What changed and why
 - Which Fuuz platform version was used for testing
 - Updated version numbers for any modified components
-
----
-
-## License
-
-MIT — see [LICENSE](./LICENSE) for details.
