@@ -1,6 +1,6 @@
 # App Component Comparison Screen
 
-> A Fuuz/MFGx package for comparing application components across environments — identify missing artifacts, version gaps, and deployment drift at a glance.
+> A Fuuz package for comparing application components across environments — identify missing artifacts, version gaps, and deployment drift at a glance.
 
 ![Version](https://img.shields.io/badge/version-0.0.2-blue)
 ![Platform](https://img.shields.io/badge/platform-Fuuz%202026.4.0-green)
