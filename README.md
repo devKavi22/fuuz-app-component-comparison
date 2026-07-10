@@ -1,9 +1,9 @@
 # App Component Comparison Screen
 
-> A Fuuz package for comparing application components across environments — identify missing artifacts, version gaps, and deployment drift at a glance.
+> A Fuuz/MFGx package for comparing application components across environments — identify missing artifacts, version gaps, and deployment drift at a glance.
 
-![Version](https://img.shields.io/badge/version-0.0.2-blue)
-![Platform](https://img.shields.io/badge/platform-Fuuz%202026.4.0-green)
+![Version](https://img.shields.io/badge/version-0.0.3-blue)
+![Platform](https://img.shields.io/badge/platform-Fuuz%202026.7.0-green)
 ![Module](https://img.shields.io/badge/module-Application%20Lifecycle%20Management-orange)
 
 ---
@@ -30,15 +30,16 @@ The **App Component Comparison Screen** lets you compare two Fuuz environments s
 
 ## Package Contents
 
-### Screen — `Application Component Version Comparison` (v0.0.9)
+### Screen — `Application Component Version Comparison` (v0.0.10)
 
-A single-tab screen (`Compare`) built with a rich component tree (~700+ nodes). Key UI elements:
+A single-tab screen (`Compare`) with a rich component tree. Key UI elements:
 
 - **Environment selectors** — choose source and target environments via dropdowns
 - **Search / trigger button** — initiates the comparison flow
 - **Summary section** — high-level counts: missing, version differences, extra, active flag mismatches
 - **Detail table** — filterable row-by-row breakdown with columns for artifact ID, type, name, category, source version, target version, and diff direction
 - **Switch filters** — toggle visibility by diff category per component type
+- **Copy Query button** — copies the `GetTenantDeployments` GraphQL query directly to clipboard, so you can use it in any environment's API Explorer without needing to locate the saved query manually
 - **Dark theme** support
 
 ### Data Flow — `Version Comparison Flow` (v0.0.4)
@@ -81,8 +82,7 @@ Receive Comparison Request  →  Compare Versions  →  Return Results
       "direction": "Source Ahead",
       "sourceVersion": "0.0.5",
       "targetVersion": "0.0.3",
-      "active": true,
-      ...
+      "active": true
     }
   ],
   "generatedAt": "2026-06-05T10:00:00.000Z"
@@ -100,16 +100,105 @@ Receive Comparison Request  →  Compare Versions  →  Return Results
 
 **Direction values for version differences:** `Source Ahead`, `Target Ahead`, `Source Not Deployed`, `Target Not Deployed`, `Unknown`
 
+### Saved Query — `GetTenantDeployments`
+
+Bundled GraphQL query that fetches the latest deployed versions of all component types across a Fuuz environment. Used internally by the comparison flow as its data source.
+
+As of v0.0.3, this query is also accessible directly from the screen via the **Copy Query** clipboard button — useful for running it manually in the API Explorer or integrating it into custom flows.
+
+```graphql
+{
+  dataFlow {
+    edges {
+      node {
+        id
+        active
+        name
+        effectiveDeployment {
+          dataFlowVersion { id number }
+        }
+      }
+    }
+  }
+  dataModel {
+    edges {
+      node {
+        id
+        name
+        currentDeployment {
+          dataModelVersion { id number }
+        }
+      }
+    }
+  }
+  screen {
+    edges {
+      node {
+        id
+        active
+        name
+        currentDeployment {
+          screenVersion { id number }
+        }
+      }
+    }
+  }
+  savedTransform {
+    edges {
+      node {
+        id
+        active
+        name
+        currentDeployment {
+          savedTransformVersion { id number }
+        }
+      }
+    }
+  }
+  documentDesign {
+    edges {
+      node {
+        id
+        active
+        name
+        currentDeployment {
+          documentDesignVersion { id number }
+        }
+      }
+    }
+  }
+  dataMapping {
+    edges {
+      node {
+        id
+        active
+        name
+        currentDeployment {
+          dataMappingVersion { id number }
+        }
+      }
+    }
+  }
+  savedQuery { edges { node { id name } } }
+  sequence { edges { node { id name type } } }
+  dataModelCustomField {
+    edges {
+      node { id label dataModelName apiFieldName }
+    }
+  }
+}
+```
+
 ---
 
 ## Installation
 
-1. Download `App Component Comparison Screen@0.0.2.fuuz`
+1. Download `App Component Comparison Screen@0.0.3.fuuz`
 2. In your Fuuz environment, go to **App Management → Packages**
 3. Click **Import Package** and select the `.fuuz` file
-4. The screen and data flow will be imported under the **Application Lifecycle Management** module
+4. The screen, data flow, and saved query will be imported under the **Application Lifecycle Management** module
 
-> **Requirements:** Fuuz platform version `2026.4.0` or later
+> **Requirements:** Fuuz platform version `2026.7.0` or later
 
 ---
 
@@ -122,6 +211,8 @@ Receive Comparison Request  →  Compare Versions  →  Return Results
 5. Review the summary cards at the top for high-level counts
 6. Use the detail table to drill into specific differences
 7. Use the per-type switches to filter categories (e.g. show only "Missing from Target")
+
+**Tip:** Click the **Copy Query** button on the screen to copy the `GetTenantDeployments` GraphQL query to your clipboard. You can then paste it directly into the API Explorer of any environment to inspect its deployments without leaving the screen.
 
 ### Reading the detail table
 
@@ -137,13 +228,29 @@ Receive Comparison Request  →  Compare Versions  →  Return Results
 
 ---
 
+## Changelog
+
+### v0.0.3
+- **New:** Bundled `GetTenantDeployments` saved query — now included in the package for easy import
+- **New:** Copy Query button on the screen copies `GetTenantDeployments` to clipboard directly, eliminating the need to navigate to Saved Queries or API Explorer
+- **Platform:** Updated to Fuuz 2026.7.0
+- Screen updated to v0.0.10
+
+### v0.0.2
+- Initial release
+- Screen v0.0.9 (dark theme support)
+- Version Comparison Flow v0.0.4 (sequence comparison logic)
+
+---
+
 ## Versioning
 
 | Component | Version | Notes |
 |---|---|---|
-| Package | 0.0.2 | — |
-| Screen | 0.0.9 | Updated for dark theme |
-| Version Comparison Flow | 0.0.4 | Added sequence comparison logic |
+| Package | 0.0.3 | — |
+| Screen | 0.0.10 | Copy Query clipboard button added |
+| Version Comparison Flow | 0.0.4 | Unchanged |
+| GetTenantDeployments (Saved Query) | — | Newly bundled |
 
 ---
 
@@ -159,3 +266,9 @@ Please include in your PR description:
 - What changed and why
 - Which Fuuz platform version was used for testing
 - Updated version numbers for any modified components
+
+---
+
+## License
+
+MIT — see [LICENSE](./LICENSE) for details.
